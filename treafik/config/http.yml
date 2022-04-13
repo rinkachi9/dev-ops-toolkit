@@ -1,0 +1,28 @@
+entryPoints:
+  http:
+    address: ":80"
+  https:
+    address: ":443"
+
+http:
+  # Add the router
+  routers:
+    router0:
+      entryPoints:
+        - http
+      service: service-foo
+      rule: Path(`/foo`)
+
+  # Add the service
+  services:
+    service-foo:
+      loadBalancer:
+        servers:
+          - url: http://foo/
+          - url: http://bar/
+        passHostHeader: false
+
+tls:
+  certificates:
+    - certFile: /etc/ssl/cert/japonics.cert
+      keyFile: /etc/ssl/private/japonics.key

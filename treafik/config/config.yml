@@ -1,0 +1,4 @@
+providers:
+  file:
+    filename: /path/to/config/dynamic_conf.yml
+    watch: true

@@ -1,0 +1,8 @@
+## Dynamic configuration
+http:
+  routers:
+    Router-1:
+      entryPoints:
+        - "https"
+      rule: "Host(`japonics.pl`)"
+      service: "japonics-service"
