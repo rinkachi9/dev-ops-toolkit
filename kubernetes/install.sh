@@ -29,71 +29,32 @@ EOF
 # Reload sysctl
 sysctl --system
 
-# Add repo and Install packages
-apt update
-apt install -y curl gnupg2 software-properties-common apt-transport-https ca-certificates
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-apt update
-apt install -y containerd.io docker-ce docker-ce-cli
+# Install helm
+snap install helm --classic
 
-# Create required directories
-sudo mkdir -p /etc/systemd/system/docker.service.d
+# AFTER INSTALLATION
+# Initialize config cluster - download required images
+kubeadm init
+# Alternative 
+kubeadm config images pull
 
-# Create daemon json config file
-sudo tee /etc/docker/daemon.json <<EOF
-{
-  "exec-opts": ["native.cgroupdriver=systemd"],
-  "log-driver": "json-file",
-  "log-opts": {
-    "max-size": "100m"
-  },
-  "storage-driver": "overlay2"
-}
-EOF
+# After that create config files
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 
-# Start and enable Services
-sudo systemctl daemon-reload 
-sudo systemctl restart docker
-sudo systemctl enable docker
+# Install CoreDNS
+helm repo add coredns https://coredns.github.io/helm
+helm --namespace=kube-system install coredns coredns/coredns
+kubectl run -it --rm --restart=Never --image=infoblox/dnstools:latest dnstools
 
-# Configure persistent loading of modules
-sudo tee /etc/modules-load.d/containerd.conf <<EOF
-overlay
-br_netfilter
-EOF
+# Deploy kubernetes pods (default)
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.5.0/aio/deploy/recommended.yaml
 
-# Load at runtime
-sudo modprobe overlay
-sudo modprobe br_netfilter
+# Dashboard by helm
+helm repo add kubernetes-dashboard https://kubernetes.github.io/dashboard/
 
-# Ensure sysctl params are set
-sudo tee /etc/sysctl.d/kubernetes.conf<<EOF
-net.bridge.bridge-nf-call-ip6tables = 1
-net.bridge.bridge-nf-call-iptables = 1
-net.ipv4.ip_forward = 1
-EOF
-
-# Reload configs
-sudo sysctl --system
-
-# Install required packages
-sudo apt install -y curl gnupg2 software-properties-common apt-transport-https ca-certificates
-
-# Add Docker repo
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-
-# Install containerd
-sudo apt update
-sudo apt install -y containerd.io
-
-# Configure containerd and start service
-sudo su -
-mkdir -p /etc/containerd
-containerd config default>/etc/containerd/config.toml
-
-# restart containerd
-sudo systemctl restart containerd
-sudo systemctl enable containerd
-systemctl status  containerd
+helm install kubernetes-dashboard kubernetes-dashboard/kubernetes-dashboard
+export POD_NAME=$(kubectl get pods -n default -l "app.kubernetes.io/name=kubernetes-dashboard,app.kubernetes.io/instance=kubernetes-dashboard" -o jsonpath="{.items[0].metadata.name}")
+echo https://127.0.0.1:8443/
+kubectl -n default port-forward $POD_NAME 8443:8443
