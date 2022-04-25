@@ -1,0 +1,16 @@
+http:
+  routers:
+    dashboard:
+      entryPoints:
+        - "websecure"
+        - "web"
+      rule: Host(`traefik.japonics.study`)
+      service: api@internal
+      middlewares:
+        - auth
+      tls: true
+  middlewares:
+    auth:
+      basicAuth:
+        users:
+          - "test:$apr1$H6uskkkW$IgXLP6ewTrSuBkTrqE8wj/"
