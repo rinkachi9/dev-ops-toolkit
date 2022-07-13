@@ -34,3 +34,6 @@ WantedBy=multi-user.target
 
 `sudo systemctl status keycloak`
 
+6. Restart failed services;
+
+`sudo systemctl reset-failed`
