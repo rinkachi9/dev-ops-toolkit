@@ -1,17 +1,17 @@
+# base should be already installed
+
 # Add users to sudoers on hosts
 echo "sysops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/sysops
 
 apt update
 apt upgrade -y
 
-apt install -y software-properties-common
 add-apt-repository --yes --update ppa:ansible/ansible
 apt update
 apt install -y ansible
 
-
-# Generate ssh key
-ssh-keygen
+# Generate ssh key - should be already set after base script
+# ssh-keygen
 
 # Insert nodes to /etc/hosts
 # 192.168.1.115   node1.example.com
@@ -20,20 +20,10 @@ ssh-keygen
 # Copy keys to host machine
 ssh-copy-id sysops@node1.example.com
 
-# If you want to use custom congfig file (location)
+# If you want to use custom config file (location)
 cp /etc/ansible/ansible.cfg path/to/config/file
 
-# Need to add 
-[default]
-inventory      = /home/sysops/demo/inventory
-remote_user = sysops
-host_key_checking = False
-
-[privilege_escalation]
-become=True
-become_method=sudo
-become_user=root
-become_ask_pass=False
+# file: config.cnf
 
 # Next add inventory file, in other case hosts will be used
 nano /path/to/catalog/inventory
