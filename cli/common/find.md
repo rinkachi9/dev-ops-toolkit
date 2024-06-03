@@ -1,12 +1,8 @@
-# awk
-`awk` is a scripting language, and it is helpful when working in the command line. It's also a widely used command for text processing.
-
-When using awk, you are able to select data – one or more pieces of individual text – based on a pattern you provide.
-
-For example, some of the operations you can do with awk are searching for a specific word or pattern in a piece of text given, or even select a certain line or a certain column in a file you provide.
+# find
+The find command in Linux is a dynamic utility designed for comprehensive file and directory searches within a hierarchical structure. Its adaptability allows users to search by name, size, modification time, or content, providing a flexible and potent solution. As a pivotal component of the Linux command-line toolkit, the find command caters to the nuanced needs of users, ensuring precision in file exploration and retrieval. Discover the diverse functionalities of the find command and enhance your file management efficiency on the Linux platform.
 
 # Syntax
-`awk '{action}' your_file_name.txt`
+`find [path] [options] [expression]`
 
 # Options
 * -name pattern - Searches for files with a specific name or pattern.

@@ -6,7 +6,7 @@ For example, if it’s a large file and you are reading it using any text editor
 The less command can also be used in conjunction with other commands through pipelines. This allows us to view the output of a command directly in the less pager.
 
 # Syntax
-`find [path] [options] [expression]`
+`less [options] filename`
 
 # Options
 * -E - Automatically exit when reaching the end of the file.
@@ -20,15 +20,32 @@ The less command can also be used in conjunction with other commands through pip
 * -s - Squeeze consecutive blank lines into a single line. 
 
 # Examples
-### Read the content and paginate using less
-`dmesg | less`
+### To find a file named “example.txt” in the home directory
+`find ~ -name "example.txt"`
 
-### Searching for a pattern
-`dmesg | less -p "fail"`
+### Find A Specific File
+`find ./GFG -name sample.txt `
 
-### Displaying line number
-`dmesg | less -N`
+### Search Files with a Pattern
+`find ./GFG -name *.txt `
 
-### Checking a small file
-`less -F /home/Mandeep/test/first.erl`
+### Find and Confirm File Deletion
+`find ./GFG -name sample.txt -exec rm -i {} \; `
 
+### Search for Empty Files and Directories
+`find ./GFG -empty`
+
+### Search Files with Specific Permissions
+`find ./GFG -perm 664`
+
+### Display Repository Hierarchy
+`find . -type d`
+
+### Search Text Within Multiple Files
+`find ./ -type f -name "*.txt" -exec grep 'Geek'  {} \;`
+
+### Find Files by When They Were Modified
+`find /path/to/search -mtime -7`
+
+### Use Grep to Find Files Based on Content
+`find . -type f -exec grep -l "pattern" {} \;`
